@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="">
+    <meta name="author" content="Mark Otto, Jacob Thornton, and Bootstrap contributors">
+    <meta name="generator" content="Hugo 0.98.0">
+    <title>IOTAPI</title>
+    <link rel="icon" type="image/jpg" href="logo.png"/>
+    <link rel="canonical" href="https://getbootstrap.com/docs/5.2/examples/pricing/">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link href="bootstrap.min.css" rel="stylesheet">
+    <style>
+      .bd-placeholder-img {
+        font-size: 1.125rem;
+        text-anchor: middle;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        user-select: none;
+      }
+
+      @media (min-width: 768px) {
+        .bd-placeholder-img-lg {
+          font-size: 3.5rem;
+        }
+      }
+
+      .b-example-divider {
+        height: 3rem;
+        background-color: rgba(0, 0, 0, .1);
+        border: solid rgba(0, 0, 0, .15);
+        border-width: 1px 0;
+        box-shadow: inset 0 .5em 1.5em rgba(0, 0, 0, .1), inset 0 .125em .5em rgba(0, 0, 0, .15);
+      }
+
+      .b-example-vr {
+        flex-shrink: 0;
+        width: 1.5rem;
+        height: 100vh;
+      }
+
+      .bi {
+        vertical-align: -.125em;
+        fill: currentColor;
+      }
+
+      .nav-scroller {
+        position: relative;
+        z-index: 2;
+        height: 2.75rem;
+        overflow-y: hidden;
+      }
+
+      .nav-scroller .nav {
+        display: flex;
+        flex-wrap: nowrap;
+        padding-bottom: 1rem;
+        margin-top: -1px;
+        overflow-x: auto;
+        text-align: center;
+        white-space: nowrap;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      #windy {
+          width: 100%;
+          height: 300px;
+      }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-top: 20px;
+    }
+    th, td {
+      border: 1px solid #333;
+      padding: 8px;
+      text-align: center;
+    }
+    th {
+      background-color: #f0f0f0;
+    }
+
+
+    /* Estilo do menu */
+    #formMenu {
+      display: none; /* começa oculto */
+      margin-top: 10px;
+      padding: 10px;
+      border: 1px solid #ccc;
+      background-color: #fafafa;
+    }
+    button.toggle-btn {
+      margin-top: 10px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }    
+    </style>
+  <script src="https://unpkg.com/leaflet@1.4.0/dist/leaflet.js"></script>
+  <script src="https://api.windy.com/assets/map-forecast/libBoot.js"></script>    
+    <!-- Custom styles for this template -->
+    <link href="pricing.css" rel="stylesheet">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Adaptador de datas para Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+  </head>
+  <body>   
+    <svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+      <symbol id="check" viewBox="0 0 16 16">
+        <title>Check</title>
+        <path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/>
+      </symbol>
+    </svg>
+    <!-- FUTURAMENTE, REMOVER ESSE MARGIN BOTTOM! -->
+    <div class="novidade" style="margin-bottom: -6%;">
+      <!-- <div class="container py-3">-->
+      <header class="desktop" style="background-color: #222;">
+        <div class="d-flex flex-column flex-md-row align-items-center pb-3">
+          <a href="index.html" class="col-4 d-flex align-items-center text-dark text-decoration-none">
+            <img src="logo.png" width="30%" height="auto">
+            <span class="fs-4" hidden>Oficina da Internet das Coisas</span>
+          </a>
+          <nav class="col-8 d-inline-flex mt-2 mt-md-0 fw-bolder">
+            <a class="me-3 py-2 text-white text-decoration-none" href="index.html">Home</a>&nbsp;&nbsp;&nbsp;
+            <a class="me-3 py-2 text-white text-decoration-none" href="laboratorio.html">Laboratório</a>&nbsp;&nbsp;&nbsp;
+            <a class="py-2 text-white text-decoration-none" href="#footer">Contato</a>       
+          </nav>     
+        </div>
+      </header>
+      <header class="mobile">
+        <div class="d-flex flex-column flex-md-row align-items-center pb-3">
+          <nav class="topnav" id="myTopnav">
+            <img src="logo.png" width="30%" height="auto" style="margin-bottom: -5%;margin-top: -5%;">
+            <a href="index.html">Home</a>
+            <a href="laboratorio.html">Laboratório</a>
+            <a class="py-2 text-white text-decoration-none" href="#footer">Contato</a>
+            <a href="javascript:void(0);" class="icon" onclick="myFunction()">
+              <i class="fa fa-bars"></i>
+            </a>        
+          </nav>      
+        </div>
+      </header>
+  <h2>RELATÓRIO INTEGRADO - IOTAGRO</h2>
+  <canvas id="myLineChart" width="800" height="400"></canvas>
+
+  <div id="windy"></div>
+
+  <h1>Temperatura diária (NASA POWER)</h1>
+
+  <pre id="output"></pre>
+  <!-- Botão para mostrar/ocultar o formulário -->
+  <button class="toggle-btn" onclick="toggleForm()">Mostrar/Ocultar Formulário</button>
+
+  <div id="formMenu">
+    <form id="dataForm">
+      <label>
+        Latitude:
+        <input type="number" step="0.01" id="lat" value="-23.55" required>
+      </label>
+      <br>
+      <label>
+        Longitude:
+        <input type="number" step="0.01" id="lon" value="-46.63" required>
+      </label>
+      <br>
+      <label>
+        Data inicial:
+        <input type="date" id="startDate" required>
+      </label>
+      <br>
+      <label>
+        Data final:
+        <input type="date" id="endDate" required>
+      </label>
+      <br><br>
+      <button type="submit">Buscar Dados</button>
+    </form>
+  </div>
+
+
+    <footer>
+      <div class="row">
+        <div class="col-12 col-md" align="center">
+          <img class="mb-2" src="logo.png" alt="" width="10%" height="auto">
+          <a name="footer">        
+          <small class="d-block mb-3 text-white">Copyright © - Todos os direitos reservados</small>
+          <small class="d-block mb-3 text-white">Williansmarianos@gmail.com</small>         
+        </div>
+      </div>
+    </footer>
+    <script src='scripts.js'></script>
+  </body>
+  <script>
+    // const dataUrl = 'https://opensheet.elk.sh/1QgGwi7qa-XbyzZbepLCyDBk4ruFo38zW9m4owQiuJBI/PlanilhaTeste';
+
+
+// ====================
+// 1️⃣ Dados da planilha
+// ====================
+const sheetDataUrl = 'https://sheetjson.com/spreadsheets/d/1QgGwi7qa-XbyzZbepLCyDBk4ruFo38zW9m4owQiuJBI/edit?usp=sharing';
+
+async function fetchSheetData() {
+  try {
+    const response = await fetch(sheetDataUrl);
+    const data = await response.json();
+    if (!Array.isArray(data)) throw new Error("Dados inválidos da planilha");
+    return data;
+  } catch (err) {
+    console.error("Erro ao buscar dados da planilha:", err);
+    return [];
+  }
+}
+
+async function drawChart() {
+  const rawData = await fetchSheetData();
+  const labels = [];
+  const values = [];
+
+  rawData.forEach(item => {
+    const ts = new Date(parseInt(item.timestamp) * 1000);
+    const val = parseFloat(String(item.valorsensor).replace(',', '.'));
+    if (!isNaN(val)) {
+      labels.push(ts);
+      values.push(val);
+    }
+  });
+
+  const ctx = document.getElementById('myLineChart')?.getContext('2d');
+  if (!ctx) return;
+
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Valor do Sensor',
+        data: values,
+        fill: false,
+        borderColor: 'rgba(75, 192, 192, 1)',
+        tension: 0.2,
+        pointRadius: 3
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        x: {
+          type: 'time',
+          time: {
+            unit: 'day',
+            tooltipFormat: 'dd/MM/yyyy',
+            displayFormats: { day: 'dd/MM/yyyy' }
+          },
+          title: { display: true, text: 'Timestamp' }
+        },
+        y: { title: { display: true, text: 'Valor do Sensor' } }
+      },
+      plugins: { title: { display: true, text: 'Leituras do Sensor' } }
+    }
+  });
+}
+
+drawChart();
+
+// ====================
+// 2️⃣ Windy API
+// ====================
+const windyOptions = {
+  key: 'UrAKpE7Ng7MCHUKzZwMR1KkNKjh5ytCm',
+  verbose: true,
+  lat: 50.4,
+  lon: 14.3,
+  zoom: 5,
+};
+
+windyInit(windyOptions, windyAPI => {
+  const { map } = windyAPI;
+  L.popup()
+    .setLatLng([50.4, 14.3])
+    .setContent('Hello World')
+    .openOn(map);
+});
+
+// ====================
+// 3️⃣ NASA POWER API
+// ====================
+function toggleForm() {
+  const formMenu = document.getElementById("formMenu");
+  if (formMenu) formMenu.style.display = formMenu.style.display === "none" ? "block" : "none";
+}
+
+async function fetchNASAData(lat, lon, startDate, endDate) {
+  if (!lat || !lon || !startDate || !endDate) {
+    console.warn("Parâmetros inválidos para NASA API:", { lat, lon, startDate, endDate });
+    return;
+  }
+
+  const params = "T2M,T2M_MAX,T2M_MIN,ALLSKY_SFC_SW_DWN,RH2M,WS10M";
+  const url = `https://power.larc.nasa.gov/api/temporal/daily/point?parameters=${params}&community=AG&longitude=${lon}&latitude=${lat}&start=${startDate}&end=${endDate}&format=JSON`;
+
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("Erro ao acessar a NASA API");
+
+    const data = await response.json();
+    const p = data.properties?.parameter;
+    if (!p) throw new Error("Resposta inválida da NASA API");
+
+    const tableData = Object.keys(p.T2M).map(date => ({
+      date,
+      T2M: p.T2M[date],
+      T2M_MAX: p.T2M_MAX[date],
+      T2M_MIN: p.T2M_MIN[date],
+      Radiation: p.ALLSKY_SFC_SW_DWN[date],
+      Humidity: p.RH2M[date],
+      Wind: p.WS10M[date]
+    }));
+
+    const tableHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th><th>Temp Média (°C)</th><th>Temp Máx (°C)</th><th>Temp Min (°C)</th>
+            <th>Radiação (kWh/m²)</th><th>Umidade (%)</th><th>Vento (m/s)</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${tableData.map(row => `
+            <tr>
+              <td>${row.date}</td>
+              <td>${row.T2M}</td>
+              <td>${row.T2M_MAX}</td>
+              <td>${row.T2M_MIN}</td>
+              <td>${row.Radiation}</td>
+              <td>${row.Humidity}</td>
+              <td>${row.Wind}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+
+    document.getElementById("output").innerHTML = tableHTML;
+
+  } catch (err) {
+    console.error(err);
+    document.getElementById("output").textContent = "Erro: " + err.message;
+  }
+}
+
+// ====================
+// 4️⃣ Eventos
+// ====================
+window.addEventListener("load", () => {
+  const latInput = document.getElementById("lat");
+  const lonInput = document.getElementById("lon");
+  const startInput = document.getElementById("startDate");
+  const endInput = document.getElementById("endDate");
+
+  if (latInput && lonInput && startInput && endInput) {
+    const lat = -23.55;
+    const lon = -46.63;
+    const startDate = "20251101";
+    const endDate = "20251108";
+
+    latInput.value = lat;
+    lonInput.value = lon;
+    startInput.value = "2025-11-01";
+    endInput.value = "2025-11-08";
+
+    fetchNASAData(lat, lon, startDate, endDate);
+  }
+});
+
+document.getElementById("dataForm")?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const lat = parseFloat(document.getElementById("lat")?.value);
+  const lon = parseFloat(document.getElementById("lon")?.value);
+  const startDate = document.getElementById("startDate")?.value.replaceAll("-", "");
+  const endDate = document.getElementById("endDate")?.value.replaceAll("-", "");
+  fetchNASAData(lat, lon, startDate, endDate);
+});
+
+  </script>
+
+</html>
